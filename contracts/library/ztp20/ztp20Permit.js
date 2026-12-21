@@ -40,6 +40,8 @@ const ZTP20Permit = function () {
      */
     self.permit = function (paramObj) {
         //paramObj : owner, spender, value, deadline, p, s
+        Utils.assert(Utils.stoI256Check(paramObj.value) === true, 'Arg-value must be alphanumeric.');
+        Utils.assert(Utils.int256Compare(paramObj.value, '0') >= 0, 'Arg-value must be >= 0.');
         Utils.assert(Utils.int64Compare(paramObj.deadline, Chain.block.timestamp) >= 0, 'ZTP20Permit: Expired signature');
         let nonce = NoncesLib.useNonce(paramObj.owner);
         let domainSeparator = Utils.sha256(chainId + "|" + Chain.thisAddress, 1);

@@ -23,6 +23,13 @@ npm install
 
 The smart contract components can be found in the **contracts** directory. If you change the filename(s), please modify the contract name in **scripts** directory as well.
 
+> [!WARNING]
+> **The files under `contracts/specs` are templates, not production-ready tokens.** Before deploying a token built from them:
+>
+> 1. **Review every privileged entry point** (`mint`, `burn`, `pause`, `unpause` and any you add). The ZTP-20 specs restrict these to the contract owner (issuer) with `ZTP20Inst.p.validateOwner()` by default. You may replace that with your own rule (for example a minter role), but never expose a privileged entry point without an access check.
+> 2. **Pass token amounts as strings of positive integers.** Every ZTP-20 function that takes an amount checks `Utils.stoI256Check(value)` and `Utils.int256Compare(value, '0') > 0` (`>= 0` for approvals). Keep these checks if you override or add functions.
+> 3. **Have the contract reviewed** before deploying to mainnet.
+
 ### Manual for running script
 ```
 npm run help

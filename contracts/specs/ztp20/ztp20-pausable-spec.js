@@ -10,11 +10,23 @@ import 'library/ztp20/ztp20Pausable'
 const ZTP20Inst = new ZTP20Pausable();
 
 function mint(paramObj) {
+    ZTP20Inst.p.validateOwner();
     ZTP20Inst.p.mint(paramObj.account, paramObj.value);
 }
 
 function burn(paramObj) {
+    ZTP20Inst.p.validateOwner();
     ZTP20Inst.p.burn(paramObj.account, paramObj.value);
+}
+
+function pause() {
+    ZTP20Inst.p.validateOwner();
+    ZTP20Inst.pause();
+}
+
+function unpause() {
+    ZTP20Inst.p.validateOwner();
+    ZTP20Inst.unpause();
 }
 
 function init() {
@@ -38,8 +50,8 @@ function main(input_str) {
         'transferFrom': ZTP20Inst.transferFrom,
         'mint': mint,
         'burn': burn,
-        'pause': ZTP20Inst.pause,
-        'unpause': ZTP20Inst.unpause
+        'pause': pause,
+        'unpause': unpause
     };
     let inputObj = JSON.parse(input_str);
     Utils.assert(funcList.hasOwnProperty(inputObj.method) && typeof funcList[inputObj.method] === 'function', 'Cannot find func:' + inputObj.method);
