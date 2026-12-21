@@ -10,6 +10,7 @@ import 'library/ztp20/ztp20Burnable'
 const ZTP20Inst = new ZTP20Burnable();
 
 function mint(paramObj) {
+    ZTP20Inst.p.validateOwner();
     ZTP20Inst.p.mint(paramObj.account, paramObj.value);
 }
 

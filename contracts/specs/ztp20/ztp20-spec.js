@@ -10,10 +10,12 @@ import 'library/ztp20/ztp20'
 const ZTP20Inst = new ZTP20();
 
 function mint(paramObj) {
+    ZTP20Inst.p.validateOwner();
     ZTP20Inst.p.mint(paramObj.account, paramObj.value);
 }
 
 function burn(paramObj) {
+    ZTP20Inst.p.validateOwner();
     ZTP20Inst.p.burn(paramObj.account, paramObj.value);
 }
 

@@ -10,10 +10,12 @@ import 'library/ztp20/ztp20Capped'
 const ZTP20Inst = new ZTP20Capped();
 
 function mint(paramObj) {
+    ZTP20Inst.p.validateOwner();
     ZTP20Inst.p.mint(paramObj.account, paramObj.value);
 }
 
 function burn(paramObj) {
+    ZTP20Inst.p.validateOwner();
     ZTP20Inst.p.burn(paramObj.account, paramObj.value);
 }
 

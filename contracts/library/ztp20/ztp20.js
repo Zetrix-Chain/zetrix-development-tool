@@ -88,7 +88,18 @@ const ZTP20 = function () {
         return balance;
     };
 
+    self.p.getOwner = function () {
+        let info = BasicOperationUtil.loadObj(CONTRACT_INFO);
+        return info.issuer;
+    };
+
+    self.p.validateOwner = function () {
+        Utils.assert(Chain.msg.sender === self.p.getOwner(), 'Only contract owner can perform this action.');
+    };
+
     self.p.update = function (from, to, value) {
+        Utils.assert(Utils.stoI256Check(value) === true, 'Arg-value must be alphanumeric.');
+        Utils.assert(Utils.int256Compare(value, '0') > 0, 'Arg-value must be greater than 0.');
         let totalSupply = self.totalSupply();
         if (from === EMPTY_ADDRESS) {
             totalSupply = Utils.int256Add(totalSupply, value);
@@ -144,6 +155,8 @@ const ZTP20 = function () {
     self.p.approve = function (owner, spender, value, emitEvent = true) {
         Utils.assert(Utils.addressCheck(owner), 'Invalid approver');
         Utils.assert(Utils.addressCheck(spender), 'Invalid spender');
+        Utils.assert(Utils.stoI256Check(value) === true, 'Arg-value must be alphanumeric.');
+        Utils.assert(Utils.int256Compare(value, '0') >= 0, 'Arg-value must be >= 0.');
         BasicOperationUtil.saveObj(BasicOperationUtil.getKey(ALLOWANCES_PRE, owner, spender), value);
         if (emitEvent) {
             Chain.tlog("Approval", owner, spender, value);
@@ -160,6 +173,8 @@ const ZTP20 = function () {
      */
     self.p.mint = function (account, value) {
         Utils.assert(Utils.addressCheck(account), 'ERC20: Invalid receiver');
+        Utils.assert(Utils.stoI256Check(value) === true, 'Arg-value must be alphanumeric.');
+        Utils.assert(Utils.int256Compare(value, '0') > 0, 'Arg-value must be greater than 0.');
         self.p.update(EMPTY_ADDRESS, account, value);
     };
 
@@ -173,6 +188,8 @@ const ZTP20 = function () {
      * @returns {boolean} true if successful.
      */
     self.transfer = function (paramObj) {
+        Utils.assert(Utils.stoI256Check(paramObj.value) === true, 'Arg-value must be alphanumeric.');
+        Utils.assert(Utils.int256Compare(paramObj.value, '0') > 0, 'Arg-value must be greater than 0.');
         _transfer(Chain.msg.sender, paramObj.to, paramObj.value);
         return true;
     };
@@ -187,6 +204,8 @@ const ZTP20 = function () {
      */
     self.p.burn = function (account, value) {
         Utils.assert(Utils.addressCheck(account), 'ERC20: Invalid sender');
+        Utils.assert(Utils.stoI256Check(value) === true, 'Arg-value must be alphanumeric.');
+        Utils.assert(Utils.int256Compare(value, '0') > 0, 'Arg-value must be greater than 0.');
         self.p.update(account, EMPTY_ADDRESS, value);
     };
 
@@ -219,6 +238,8 @@ const ZTP20 = function () {
      * @returns {boolean} true if successful.
      */
     self.approve = function (paramObj) {
+        Utils.assert(Utils.stoI256Check(paramObj.value) === true, 'Arg-value must be alphanumeric.');
+        Utils.assert(Utils.int256Compare(paramObj.value, '0') >= 0, 'Arg-value must be >= 0.');
         self.p.approve(Chain.msg.sender, paramObj.spender, paramObj.value);
         return true;
     };
@@ -235,6 +256,8 @@ const ZTP20 = function () {
      * @param {string} value - The amount to be deducted from the spender's current allowance.
      */
     self.p.spendAllowance = function (owner, spender, value) {
+        Utils.assert(Utils.stoI256Check(value) === true, 'Arg-value must be alphanumeric.');
+        Utils.assert(Utils.int256Compare(value, '0') > 0, 'Arg-value must be greater than 0.');
         let currentAllowance = self.allowance({owner: owner, spender: spender});
         Utils.assert(Utils.int256Compare(currentAllowance, value) >= 0, 'ERC20: Insufficient allowance spender: ' + spender + ', currentAllowance: ' + currentAllowance + ', value: ' + value);
         self.p.approve(owner, spender, Utils.int256Sub(currentAllowance, value), false);
@@ -252,6 +275,8 @@ const ZTP20 = function () {
      * @returns {boolean} true if successful.
      */
     self.transferFrom = function (paramObj) {
+        Utils.assert(Utils.stoI256Check(paramObj.value) === true, 'Arg-value must be alphanumeric.');
+        Utils.assert(Utils.int256Compare(paramObj.value, '0') > 0, 'Arg-value must be greater than 0.');
         let spender = Chain.msg.sender;
         self.p.spendAllowance(paramObj.from, spender, paramObj.value);
         _transfer(paramObj.from, paramObj.to, paramObj.value);
